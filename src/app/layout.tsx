@@ -11,6 +11,8 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";
+import Navbar from "@/components/NavBar";
+import Footer from "@/components/Footer";
 
 // Page metadata
 export const metadata: Metadata = {
@@ -28,7 +30,17 @@ const RootLayout = ({ children }: LayoutProps) => {
   return (
     <html lang="en">
       <body className="bg-background text-foreground font-body min-h-screen flex flex-col">
-        {children}
+
+        {/* Shared navigation */}
+        <Navbar />
+
+        {/* Main page content */}
+        <div className="flex-1">
+          {children}
+        </div>
+
+        {/* Shared footer */}
+        <Footer />
       </body>
     </html>
   );
