@@ -12,17 +12,24 @@
 const Home = () => {
   return (
     <main className="max-w-6xl mx-auto px-6 py-8">
-      <p className="text-sm font-medium tracking-widest text-amber-400">
-        THE COLLECTION 
+
+      {/* Collection label */}
+      <p className="font-retro text-secondary text-sm tracking-widest uppercase">
+        The Collection 
       </p>
 
-      <h1 className="text-3xl font-bold mt-2">
+      {/* Page heading */}
+      <h1 className="text-4xl md:text-5xl font-heading uppercase neon-text-pink mt-3">
         Movie Library 
       </h1>
 
+      {/* Page description */}
       <p className="text-slate-400 mt-2">
         Manage the IMR movie collection.
       </p>
+
+      {/* Retro decorative stripe */}
+      <div className="vhs-stripe w-48 mt-6" />
     </main>
   );
 };

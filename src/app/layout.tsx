@@ -27,7 +27,7 @@ interface LayoutProps {
 const RootLayout = ({ children }: LayoutProps) => {
   return (
     <html lang="en">
-      <body className="bg-slate-900 text-amber-50 min-h-screen flex flex-col">
+      <body className="bg-background text-foreground font-body min-h-screen flex flex-col">
         {children}
       </body>
     </html>
