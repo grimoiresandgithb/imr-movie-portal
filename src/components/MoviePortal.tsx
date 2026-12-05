@@ -31,6 +31,8 @@ const MoviePortal = () => {
     const [moviesLoading, setMoviesLoading] = useState(true);
     const [movieError, setMovieError] = useState("");
 
+    const isAdmin = session?.user.app_metadata.role === "admin";
+
     // Listen for authentication changes
     useEffect(() => {
         const { data } = supabase.auth.onAuthStateChange(
@@ -132,16 +134,29 @@ const MoviePortal = () => {
                     </h1>
 
                     <p className="text-muted mt-4">
-                        Manage the IMR movie collection 
+                        {isAdmin
+                            ? "Manage the IMR movie collection."
+                            : "Explore the IMR movie collection."}
                     </p>
 
                     <div className="vhs-stripe w-48 mt-6" />
                 </div>
 
                 {/* Account information */}
-                <div className="bg-surface border border-border rounded-card p-4">
-                    <p className="font-retro text-success text-xs uppercase">
-                        Member Connected 
+                <div 
+                    className={`bg-surface border rounded-card p-4 ${
+                        isAdmin
+                            ? "border-primary shadow-glow-pink"
+                            : "border-border"
+                    }`}
+                >
+                    {/* Account role */}
+                    <p 
+                        className={`font-retro text-xs uppercase ${
+                            isAdmin ? "text-primary" : "text-success"
+                        }`}
+                    >
+                        {isAdmin ? "Administrator Connected" : "Member Connected"}
                     </p>
 
                     <p className="text-muted text-sm mt-2 break-all">
