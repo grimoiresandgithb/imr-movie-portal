@@ -15,3 +15,10 @@ export interface Movie {
     actors: string[];
     release_year: number;
 }
+
+// Movie input interface 
+export interface MovieInput {
+    title: string;
+    actors: string[];
+    release_year: number;
+}

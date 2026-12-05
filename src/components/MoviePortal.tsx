@@ -16,8 +16,9 @@ import { useEffect, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 import LoginForm from "./LoginForm";
-import { Movie } from "@/types/movies";
+import { Movie, MovieInput } from "@/types/movie";
 import MovieList from "./MovieList";
+import MovieForm from "./MovieForm";
 
 // MoviePortal component
 const MoviePortal = () => {
@@ -31,8 +32,13 @@ const MoviePortal = () => {
     const [movies, setMovies] = useState<Movie[]>([]);
     const [moviesLoading, setMoviesLoading] = useState(true);
     const [movieError, setMovieError] = useState("");
+    const [showForm, setShowForm] = useState(false);
+    const [editingMovie, setEditingMovie] = useState<Movie | null>(null);
+    const [successMessage, setSuccessMessage] = useState("");
 
     const isAdmin = session?.user.app_metadata.role === "admin";
+
+    const sortedMovies = [...movies].sort((first, second) => first.title.localeCompare(second.title));
 
     // Listen for authentication changes
     useEffect(() => {
@@ -95,8 +101,117 @@ const MoviePortal = () => {
             scope: "local",
         });
 
-        if (error) setError(error.message);
+        if (error) {
+            setError(error.message);
+        } else {
+            setShowForm(false);
+            setEditingMovie(null);
+            setSuccessMessage("");
+        }
     };
+
+    // Open form for adding a movie
+    const handleAddMovie = () => {
+        setEditingMovie(null);
+        setSuccessMessage("");
+        setShowForm(true);
+    };
+
+    // Open form for editing a movie
+    const handleEditMovie = (movie: Movie) => {
+        setEditingMovie(movie);
+        setSuccessMessage("");
+        setShowForm(true);
+    };
+
+    // Close movie form
+    const handleCancelForm = () => {
+        setShowForm(false);
+        setEditingMovie(null);
+    };
+
+    // Save a new or existing movie
+    const handleSaveMovie = async (movieData: MovieInput) => {
+
+        // Verify administrator access
+        if (!isAdmin) throw new Error("Administrator access is required.");
+
+        if (editingMovie) {
+
+            // Update existing movie
+            const { data, error } = await supabase
+                .from("movies")
+                .update(movieData)
+                .eq("id", editingMovie.id)
+                .select()
+                .single();
+
+            if (error) throw new Error(error.message);
+
+            // Update movie state
+            setMovies((currentMovies) => 
+                currentMovies.map((movie) => 
+                    movie.id === data.id ? data : movie 
+                )
+            );
+
+            setSuccessMessage("Movie updated successfully.");
+        } else {
+
+            // Insert new movie
+            const { data, error } = await supabase
+                .from("movies")
+                .insert(movieData)
+                .select()
+                .single();
+
+            if (error) throw new Error(error.message);
+
+            // Add the new movie to state 
+            setMovies((currentMovies) => [...currentMovies, data]);
+
+            setSuccessMessage("New movie added to the shelf.");
+        }
+
+        // Close the form after a successful save
+        setShowForm(false);
+        setEditingMovie(null);
+    };
+
+    // Delete a movie from the collection
+    const handleDeleteMovie = async (movie: Movie) => {
+
+        // Verify administrator access
+        if (!isAdmin) return;
+
+        // Confirm deletion
+        const confirmed = window.confirm(`Remove "${movie.title}" from the collection?`);
+
+        if (!confirmed) return;
+
+        setSuccessMessage("");
+
+        // Delete the movie from Supabase 
+        const { error }  = await supabase
+            .from("movies")
+            .delete()
+            .eq("id", movie.id)
+            .select()
+            .single();
+
+        if (error) {
+            window.alert(error.message);
+            return;
+        }
+
+        // Remove the movie from local state
+        setMovies((currentMovies) => currentMovies.filter((item) => item.id !== movie.id));
+
+        // Close the form if the deleted movie was being edited
+        if (editingMovie?.id === movie.id) handleCancelForm();
+
+        setSuccessMessage("Movie removed from the shelf");
+    }
 
     // Display loading message
     if (loading) {
@@ -182,6 +297,47 @@ const MoviePortal = () => {
             {/* Movie collection */}
             <section className="mt-10">
 
+                {/* Collection heading and management actions */}
+                <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+
+                    <h2 className="font-heading text-2xl uppercase">
+                        Browse the Shelves 
+                    </h2>
+
+                    <div className="flex flex-wraps items-center gap-4">
+
+                        <p className="font-retro text-secondary text-sm tracking-widest">
+                            {movies.length} TITLES 
+                        </p>
+
+                        {isAdmin && !showForm && (
+                            <button 
+                                onClick={handleAddMovie}
+                                className="bg-primary text-background font-heading uppercase text-sm rounded-button px-4 py-3 hover:shadow-glow-pink"
+                            >
+                                + Add to Shelf 
+                            </button>
+                        )}
+                    </div>
+                </div>
+
+                {/* Movie management form */}
+                {isAdmin && showForm && (
+                    <MovieForm
+                        key={editingMovie ? editingMovie.id : "new"}
+                        movie={editingMovie || undefined}
+                        onSave={handleSaveMovie}
+                        onCancel={handleCancelForm}
+                    />
+                )}
+
+                {/* Success message */}
+                {successMessage && (
+                    <p className="bg-surface border border-success text-success rounded-button p-4 mb-6 font-retro text-sm" role="status">
+                        {successMessage}
+                    </p>
+                )}
+
                 {/* Loading message */}
                 {moviesLoading && (
                     <p className="font-retro text-secondary">
@@ -189,28 +345,21 @@ const MoviePortal = () => {
                     </p>
                 )}
 
-                {/* Database error message */}
+                {/* Database error */}
                 {movieError && (
-                    <p className="text-danger" role="alert">
+                    <p className="text-danger"role="alert">
                         {movieError}
                     </p>
                 )}
 
-                {/* Display movie collection */}
+                {/* Movie collection */}
                 {!moviesLoading && !movieError && (
-                    <div>
-                        <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
-                            <h2 className="font-heading text-2xl uppercase">
-                                Browse the Shelves 
-                            </h2>
-
-                            <p className="font-retro text-secondary text-sm tracking-widest">
-                                {movies.length} TITLES 
-                            </p>
-                        </div>
-
-                        <MovieList movies={movies} />
-                    </div>
+                    <MovieList 
+                        movies={sortedMovies}
+                        isAdmin={isAdmin}
+                        onEdit={handleEditMovie}
+                        onDelete={handleDeleteMovie}    
+                    />
                 )}
             </section>
             

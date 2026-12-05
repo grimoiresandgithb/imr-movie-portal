@@ -10,12 +10,15 @@
  */
 
 // Imports
-import { Movie } from "@/types/movies";
+import { Movie } from "@/types/movie";
 
 // Props interface
 interface MovieCardProps {
     movie: Movie;
     index: number;
+    isAdmin: boolean;
+    onEdit: (movie: Movie) => void;
+    onDelete: (movie: Movie) => void;
 }
 
 // Neon colour combinations
@@ -48,7 +51,7 @@ const colours = [
 ];
 
 // MovieCard component
-const MovieCard = ({ movie, index }: MovieCardProps) => {
+const MovieCard = ({ movie, index, isAdmin, onEdit, onDelete }: MovieCardProps) => {
 
     // Select the card colour
     const colour = colours[index % colours.length];
@@ -110,6 +113,26 @@ const MovieCard = ({ movie, index }: MovieCardProps) => {
                         ))}
                     </ul>
                 </div>
+
+                {/* Administrator movie management actions */}
+                {isAdmin && (
+                    <div className="flex flex-wrap gap-2 border-t border-border mt-5 pt-4">
+
+                        <button
+                            onClick={() => onEdit(movie)}
+                            className="border border-secondary text-secondary font-retro uppercase text-xs rounded-button px-3 py-2 hover:shadow-glow-cyan"
+                        >
+                            Edit 
+                        </button>
+
+                        <button 
+                            onClick={() => onDelete(movie)}
+                            className="border border-danger text-danger font-retro uppercase text-xs rounded-button px-3 py-2 hover:bg-danger hover:text-background"
+                        >
+                            Remove 
+                        </button> 
+                    </div>
+                )}
             </div>
 
             {/* Signature VHS stripe */}

@@ -10,16 +10,19 @@
  */
 
 // Imports
-import { Movie } from "@/types/movies";
+import { Movie } from "@/types/movie";
 import MovieCard from "./MovieCard";
 
 // Props interface
 interface MovieListProps {
     movies: Movie[];
+    isAdmin: boolean;
+    onEdit: (movie: Movie) => void;
+    onDelete: (movie: Movie) => void;
 }
 
 // MovieList component
-const MovieList = ({ movies }: MovieListProps) => {
+const MovieList = ({ movies, isAdmin, onEdit, onDelete }: MovieListProps) => {
 
     // Empty collection message
     if (movies.length === 0) {
@@ -46,6 +49,9 @@ const MovieList = ({ movies }: MovieListProps) => {
                     key={movie.id}
                     movie={movie}
                     index={index}
+                    isAdmin={isAdmin}
+                    onEdit={onEdit}
+                    onDelete={onDelete}
                 />
             ))}
         </div>
