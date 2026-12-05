@@ -17,6 +17,7 @@ import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 import LoginForm from "./LoginForm";
 import { Movie } from "@/types/movies";
+import MovieList from "./MovieList";
 
 // MoviePortal component
 const MoviePortal = () => {
@@ -178,50 +179,41 @@ const MoviePortal = () => {
                 </div>
             </div>
 
-            {/* Temporary movie database preview */}
+            {/* Movie collection */}
             <section className="mt-10">
 
+                {/* Loading message */}
                 {moviesLoading && (
                     <p className="font-retro text-secondary">
                         Loading the collection... 
                     </p>
                 )}
 
+                {/* Database error message */}
                 {movieError && (
                     <p className="text-danger" role="alert">
                         {movieError}
                     </p>
                 )}
 
+                {/* Display movie collection */}
                 {!moviesLoading && !movieError && (
                     <div>
-                        <p className="font-retro text-secondary mb-4">
-                            {movies.length} movies in the collection 
-                        </p>
+                        <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+                            <h2 className="font-heading text-2xl uppercase">
+                                Browse the Shelves 
+                            </h2>
 
-                        <div className="space-y-3">
-                            {movies.map((movie) => (
-                                <div 
-                                    key={movie.id}
-                                    className="bg-surface border border-border rounded-card p-4"
-                                >
-                                    <h2 className="text-lg text-primary">
-                                        {movie.title}
-                                    </h2>
-
-                                    <p className="font-retro text-secondary text-sm">
-                                        {movie.release_year}
-                                    </p>
-
-                                    <p className="text-muted text-sm mt-2">
-                                        {movie.actors.join(", ")}
-                                    </p>
-                                </div>
-                            ))}
+                            <p className="font-retro text-secondary text-sm tracking-widest">
+                                {movies.length} TITLES 
+                            </p>
                         </div>
+
+                        <MovieList movies={movies} />
                     </div>
                 )}
             </section>
+            
         </main>
     );
 };
