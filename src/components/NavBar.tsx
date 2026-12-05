@@ -9,6 +9,9 @@
  * 
  */
 
+// Imports
+import Link from "next/link";
+
 // Navbar component
 const Navbar = () => {
     return (
@@ -29,12 +32,12 @@ const Navbar = () => {
 
                 {/* Navigation links */}
                 <div className="flex flex-wrap items-center gap-6">
-                    <a 
+                    <Link 
                         href="/"
                         className="font-retro text-sm uppercase text-secondary hover:text-primary"
                     >
                         Movie Library 
-                    </a>
+                    </Link>
                 </div>
             </nav>
 

@@ -11,7 +11,6 @@
 
 // Imports
 import { createClient } from "@supabase/supabase-js";
-import { create } from "domain";
 
 // Environment variables 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
